@@ -14,14 +14,9 @@ export default function SignIn() {
   const canSubmit = phone.replace(/\D/g, "").length >= 10 && password.length > 0;
 
   const handleSignIn = () => {
-    // Placeholder check. Replace with your backend call.
-    if (password !== "correct-password") {
-      setError("Incorrect phone number or password. 2 attempts left before sign-in is paused for 30 minutes.");
-      return;
-    }
-    setError("");
-    console.log("Signed in", phone);
-  };
+  // TEMPORARY: any credentials are accepted until the backend is connected
+  router.replace("/dashboard");
+};
 
   const hasError = error.length > 0;
 
@@ -56,9 +51,9 @@ export default function SignIn() {
         <Text className="mt-2 font-manrope text-xs text-danger">{error}</Text>
       ) : null}
 
-      <Pressable onPress={() => {}} className="mt-4">
-        <Text className="font-manrope text-sm text-muted">Forgot password?</Text>
-      </Pressable>
+      <Pressable onPress={() => router.push("/(auth)/reset-password")} className="mt-4">
+  <Text className="font-manrope text-sm text-muted">Forgot password?</Text>
+     </Pressable>
 
       <View className="mt-6">
         <Button

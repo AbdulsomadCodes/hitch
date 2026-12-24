@@ -1,12 +1,13 @@
 import { Pressable, Text } from "react-native";
 
-type Variant = "lime" | "forest" | "outline" | "outlineDark";
+type Variant = "lime" | "forest" | "outline" | "outlineDark" | "secondary";
 
 const container: Record<Variant, string> = {
   lime: "bg-lime",
   forest: "bg-forest",
   outline: "border border-ink bg-transparent",
   outlineDark: "border border-white bg-transparent",
+  secondary: "bg-disabled",
 };
 
 const label: Record<Variant, string> = {
@@ -14,6 +15,7 @@ const label: Record<Variant, string> = {
   forest: "text-white",
   outline: "text-ink",
   outlineDark: "text-white",
+  secondary: "text-ink",
 };
 
 type Props = {
