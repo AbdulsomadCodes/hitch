@@ -149,11 +149,14 @@ export default function Dashboard() {
                 <Text className="font-manrope-bold text-4xl text-ink">
                   {mask(formatMoney(total, "NGN", 0))}
                 </Text>
-                <View className="rounded-full bg-[#DDF5E6] px-3 py-1">
-                  <Text className="font-manrope-medium text-xs text-[#15803D]">
+  <Pressable
+                onPress={() => router.push("/wallet")}
+                className="rounded-full bg-[#DDF5E6] px-3 py-1"
+                >
+                <Text className="font-manrope-medium text-xs text-[#15803D]">
                     {wallets.length} wallets ›
-                  </Text>
-                </View>
+          </Text>
+</Pressable>
               </View>
             </>
           )}

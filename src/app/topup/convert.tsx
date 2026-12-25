@@ -1,11 +1,20 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { AlertCircle, Check, ChevronDown, ChevronLeft, RefreshCw } from "lucide-react-native";
+import {
+  AlertCircle,
+  ArrowUpDown,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  RefreshCw,
+} from "lucide-react-native";
 import { BottomSheet } from "../../components/BottomSheet";
 import { Button } from "../../components/Button";
-import { RATES, SYMBOLS, formatMoney, wallets, type Currency } from "../../libs/homeData";
+import { PinPad } from "../../components/PinPad";
+import { formatMoney, wallets, type Currency } from "../../libs/homeData";
+import { FEE, RATE_DROP, RATE_SECONDS, baseRate, formatRate } from "../../libs/conversion";
 
 const usFlag = require("../../../assets/images/us.png");
 const gbFlag = require("../../../assets/images/uk.png");
@@ -18,11 +27,38 @@ const NAMES: Record<Currency, string> = {
   GBP: "British Pound",
 };
 
-const FEE = 0.5;
-const RATE_DROP = 0.01; // Used only for the rate-change preview until the backend sends live rates
+const PAIRS: [Currency, Currency][] = [
+  ["GBP", "USD"],
+  ["USD", "NGN"],
+  ["GBP", "NGN"],
+];
+
+// TEMPORARY: the outcome the converting step resolves to until the backend is connected.
+const MOCK_OUTCOME = "success";
+const CONVERT_DELAY_MS = 2500;
+const PIN_LENGTH = 6;
 
 const INK = "#0B0F0C";
 const FOREST = "#06231B";
+const LIME = "#B5F93E";
+
+type Sheet =
+  | "none"
+  | "pickFrom"
+  | "pickTo"
+  | "rates"
+  | "confirm"
+  | "rateChanged"
+  | "pin"
+  | "converting";
+
+function balanceOf(currency: Currency) {
+  return wallets.find((w) => w.currency === currency)?.balance ?? 0;
+}
+
+function formatClock(seconds: number) {
+  return `0:${String(seconds).padStart(2, "0")}`;
+}
 
 function CurrencyPill({ code, onPress }: { code: Currency; onPress: () => void }) {
   return (
@@ -37,15 +73,7 @@ function CurrencyPill({ code, onPress }: { code: Currency; onPress: () => void }
   );
 }
 
-function SummaryRow({
-  label,
-  value,
-  muted = false,
-}: {
-  label: string;
-  value: string;
-  muted?: boolean;
-}) {
+function SummaryRow({ label, value, muted = false }: { label: string; value: string; muted?: boolean }) {
   return (
     <View className="flex-row items-center justify-between">
       <Text className={`font-manrope text-sm ${muted ? "text-muted" : "text-ink"}`}>{label}</Text>
@@ -56,36 +84,140 @@ function SummaryRow({
   );
 }
 
+function WalletOption({
+  currency,
+  selected,
+  tag,
+  onPress,
+}: {
+  currency: Currency;
+  selected: boolean;
+  tag?: string;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!!tag}
+      className={`flex-row items-center gap-4 py-4 ${tag ? "opacity-50" : ""}`}
+    >
+      <Image source={FLAGS[currency]} style={{ width: 40, height: 40, borderRadius: 20 }} />
+      <View className="flex-1">
+        <Text className="font-manrope-medium text-base text-ink">{NAMES[currency]}</Text>
+        <Text className="mt-1 font-manrope text-xs text-muted">
+          Balance {formatMoney(balanceOf(currency), currency)}
+        </Text>
+      </View>
+      {tag ? (
+        <View className="rounded-full bg-[#E9ECE7] px-3 py-1">
+          <Text className="font-manrope text-xs text-muted">{tag}</Text>
+        </View>
+      ) : (
+        <View
+          className={`h-6 w-6 items-center justify-center rounded-full border ${
+            selected ? "border-forest bg-forest" : "border-line"
+          }`}
+        >
+          {selected ? <Check size={14} color="#FFFFFF" strokeWidth={2} /> : null}
+        </View>
+      )}
+    </Pressable>
+  );
+}
+
 export default function TopUpConvert() {
   // All hooks sit at the top level of the component
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ from?: Currency }>();
-  const [from, setFrom] = useState<Currency>(params.from ?? "GBP");
-  const [to, setTo] = useState<Currency>(params.from === "USD" ? "GBP" : "USD");
+  const startFrom: Currency = params.from === "USD" ? "USD" : "GBP";
+  const [from, setFrom] = useState<Currency>(startFrom);
+  const [to, setTo] = useState<Currency>(startFrom === "USD" ? "GBP" : "USD");
   const [amount, setAmount] = useState("");
-  const [picking, setPicking] = useState<"from" | "to" | null>(null);
-  const [rateSheet, setRateSheet] = useState(false);
+  const [sheet, setSheet] = useState<Sheet>("none");
+  const [pin, setPin] = useState("");
+  const [rateOffset, setRateOffset] = useState(0);
+  const [secondsLeft, setSecondsLeft] = useState(RATE_SECONDS);
 
   // Derived values
-  const balance = wallets.find((w) => w.currency === from)?.balance ?? 0;
+  const rate = baseRate(from, to) + rateOffset;
   const pay = parseFloat(amount) || 0;
-  const rate = RATES[from] / RATES[to];
+  const balance = balanceOf(from);
   const receive = Math.max(pay - FEE, 0) * rate;
   const insufficient = pay > balance;
-  const canContinue = pay > 0 && !insufficient && from !== to;
+  const canContinue = pay > 0 && !insufficient && receive > 0;
 
   // Rate-change preview values
-  const newRate = rate - RATE_DROP;
-  const newReceive = Math.max(pay - FEE, 0) * newRate;
+  const offeredRate = rate - RATE_DROP;
+  const offeredReceive = Math.max(pay - FEE, 0) * offeredRate;
 
-  const onContinue = () => {
-    setRateSheet(true);
+  // Ticks the rate hold countdown every second
+  useEffect(() => {
+    const timer = setInterval(() => setSecondsLeft((s) => s - 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // When the hold runs out: on the confirm sheet, show the rate change. Otherwise, refresh quietly.
+  useEffect(() => {
+    if (secondsLeft > 0) return;
+    if (sheet === "confirm") setSheet("rateChanged");
+    setSecondsLeft(RATE_SECONDS);
+  }, [secondsLeft]);
+
+  // TEMPORARY: any 6-digit PIN is accepted until the backend is connected
+  useEffect(() => {
+    if (sheet !== "pin" || pin.length !== PIN_LENGTH) return;
+    setSheet("converting");
+  }, [pin, sheet]);
+
+  const goToStatus = () => {
+    router.replace({
+      pathname: "/topup/convert-status",
+      params: {
+        result: MOCK_OUTCOME,
+        from,
+        to,
+        pay: String(pay),
+        received: String(receive),
+        rate: String(rate),
+        fee: String(FEE),
+      },
+    });
   };
+
+  // Moves to the result screen after the simulated conversion
+  useEffect(() => {
+    if (sheet !== "converting") return;
+    const timer = setTimeout(goToStatus, CONVERT_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [sheet]);
 
   const onChangeAmount = (text: string) => {
     const cleaned = text.replace(/[^0-9.]/g, "");
     const parts = cleaned.split(".");
     setAmount(parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : cleaned);
+  };
+
+  const swap = () => {
+    setFrom(to);
+    setTo(from);
+  };
+
+  const chooseFrom = (c: Currency) => {
+    if (c === to) setTo(from);
+    setFrom(c);
+    setSheet("none");
+  };
+
+  const chooseTo = (c: Currency) => {
+    if (c === from) setFrom(to);
+    setTo(c);
+    setSheet("none");
+  };
+
+  const acceptNewRate = () => {
+    setRateOffset((o) => o - RATE_DROP);
+    setSecondsLeft(RATE_SECONDS);
+    setSheet("confirm");
   };
 
   return (
@@ -105,14 +237,14 @@ export default function TopUpConvert() {
           <ChevronLeft size={22} color={INK} strokeWidth={1.75} />
         </Pressable>
 
-        <Text className="mt-5 font-manrope-medium text-2xl text-ink">Top up via conversion</Text>
+        <Text className="mt-5 font-manrope-medium text-2xl text-ink">Convert</Text>
         <Text className="mt-1 font-manrope text-sm text-muted">
-          Enter amount and choose currency to convert to
+          Exchange money between your wallets
         </Text>
 
         {/* You pay */}
         <View
-          className={`mt-6 rounded-3xl border bg-white p-5 ${
+          className={`mt-6 rounded-3xl border bg-[#F1F4EF] p-5 ${
             insufficient ? "border-danger" : "border-line"
           }`}
         >
@@ -121,107 +253,191 @@ export default function TopUpConvert() {
             <TextInput
               value={amount}
               onChangeText={onChangeAmount}
-              placeholder={`${SYMBOLS[from]}0.00`}
+              placeholder={formatMoney(0, from)}
               placeholderTextColor="#9CA3AF"
               keyboardType="decimal-pad"
               className={`flex-1 font-manrope-bold text-3xl ${
                 insufficient ? "text-danger" : "text-forest"
               }`}
             />
-            <CurrencyPill code={from} onPress={() => setPicking("from")} />
+            <CurrencyPill code={from} onPress={() => setSheet("pickFrom")} />
           </View>
-
           {insufficient ? (
-            <View className="mt-4 flex-row items-center justify-between">
-              <View className="flex-row items-center gap-2">
-                <AlertCircle size={16} color="#D92D20" strokeWidth={1.75} />
-                <Text className="font-manrope text-xs text-danger">
-                  More than your available {formatMoney(balance, from)}
-                </Text>
-              </View>
-              <Pressable
-                onPress={() => setAmount(String(balance))}
-                className="rounded-full bg-forest px-4 py-2"
-              >
-                <Text className="font-manrope-medium text-xs text-white">Use max</Text>
-              </Pressable>
+            <View className="mt-3 flex-row items-center gap-2">
+              <AlertCircle size={16} color="#D92D20" strokeWidth={1.75} />
+              <Text className="font-manrope text-xs text-danger">
+                More than your available {formatMoney(balance, from)}
+              </Text>
             </View>
-          ) : null}
+          ) : (
+            <Text className="mt-3 font-manrope text-xs text-muted">
+              Available balance: {formatMoney(balance, from)}
+            </Text>
+          )}
+        </View>
+
+        {/* Swap button */}
+        <View className="z-10 -my-5 items-center">
+          <Pressable
+            onPress={swap}
+            className="h-12 w-12 items-center justify-center rounded-full border-4 border-surface bg-forest"
+          >
+            <ArrowUpDown size={18} color={LIME} strokeWidth={2} />
+          </Pressable>
         </View>
 
         {/* You receive */}
-        <View className="mt-4 rounded-3xl border border-line bg-white p-5">
+        <View className="rounded-3xl border border-line bg-white p-5">
           <Text className="font-manrope text-sm text-muted">You receive</Text>
           <View className="mt-3 flex-row items-center justify-between gap-3">
             <Text className="flex-1 font-manrope-bold text-3xl text-forest">
-              {pay > 0 ? formatMoney(receive, to) : `${SYMBOLS[to]}0.00`}
+              {formatMoney(receive, to)}
             </Text>
-            <CurrencyPill code={to} onPress={() => setPicking("to")} />
+            <CurrencyPill code={to} onPress={() => setSheet("pickTo")} />
           </View>
           <Text className="mt-3 font-manrope text-xs text-muted">To your {to} wallet</Text>
         </View>
 
         {/* Summary */}
         <View className="mt-6 gap-4">
-          <SummaryRow
-            label="Today's exchange rate"
-            value={`${SYMBOLS[from]}1 = ${SYMBOLS[to]}${rate.toFixed(2)}`}
-          />
+          <Pressable
+            onPress={() => setSheet("rates")}
+            className="flex-row items-center justify-between"
+          >
+            <Text className="font-manrope text-sm text-muted">Today's exchange rate</Text>
+            <View className="flex-row items-center gap-2">
+              <Text className="font-manrope-medium text-sm text-ink">{formatRate(from, to, rate)}</Text>
+              <Text className="font-manrope-medium text-xs text-forest underline">View rates</Text>
+            </View>
+          </Pressable>
           <SummaryRow label="Transaction fee" value={formatMoney(FEE, from)} />
           <SummaryRow label="Amount you will receive" value={formatMoney(receive, to)} />
           <View className="h-px bg-line" />
           <SummaryRow label={`Total debited from ${from}`} value={formatMoney(pay, from)} />
         </View>
 
+        <View className="mt-6 items-center">
+          <View className="flex-row items-center gap-2 rounded-full bg-[#DDF5E6] px-4 py-2">
+            <RefreshCw size={14} color="#15803D" strokeWidth={1.75} />
+            <Text className="font-manrope-medium text-xs text-[#15803D]">
+              Rate held for {formatClock(secondsLeft)}, then refreshed
+            </Text>
+          </View>
+        </View>
+
         {insufficient ? (
-          <Text className="mt-8 text-center font-manrope text-sm text-muted">
+          <Text className="mt-6 text-center font-manrope text-sm text-muted">
             Lower the amount or top up your {from} wallet first.
           </Text>
         ) : null}
 
         <View className="mt-6">
-          <Button title="Continue" variant="forest" disabled={!canContinue} onPress={onContinue} />
+          <Button
+            title="Continue"
+            variant="forest"
+            disabled={!canContinue}
+            onPress={() => setSheet("confirm")}
+          />
         </View>
       </ScrollView>
 
-      {/* Choose wallet sheet */}
-      <BottomSheet visible={picking !== null} onClose={() => setPicking(null)}>
-        <Text className="font-manrope-medium text-lg text-ink">Choose wallet</Text>
-        <View className="mt-6 gap-6">
-          {wallets.map((w) => {
-            const selected = (picking === "from" ? from : to) === w.currency;
-            return (
-              <Pressable
-                key={w.currency}
-                onPress={() => {
-                  if (picking === "from") setFrom(w.currency);
-                  else setTo(w.currency);
-                  setPicking(null);
-                }}
-                className="flex-row items-center gap-3"
-              >
-                <Image source={FLAGS[w.currency]} style={{ width: 32, height: 32, borderRadius: 16 }} />
-                <View className="flex-1">
-                  <Text className="font-manrope-medium text-base text-ink">{NAMES[w.currency]}</Text>
-                  <Text className="font-manrope text-xs text-muted">
-                    Balance {formatMoney(w.balance, w.currency)}
-                  </Text>
-                </View>
-                <View
-                  className={`h-6 w-6 items-center justify-center rounded-full border ${
-                    selected ? "border-forest bg-forest" : "border-line"
-                  }`}
-                >
-                  {selected ? <Check size={14} color="#FFFFFF" strokeWidth={2} /> : null}
-                </View>
-              </Pressable>
-            );
-          })}
+      {/* Wallet pickers */}
+      <BottomSheet visible={sheet === "pickFrom"} onClose={() => setSheet("none")}>
+        <Text className="font-manrope-medium text-lg text-ink">Convert from</Text>
+        <Text className="mt-1 font-manrope text-sm text-muted">Choose the wallet you'll pay with</Text>
+        <View className="mt-4">
+          {wallets.map((w) => (
+            <WalletOption
+              key={w.currency}
+              currency={w.currency}
+              selected={from === w.currency}
+              tag={w.currency === to ? "Receiving" : undefined}
+              onPress={() => chooseFrom(w.currency)}
+            />
+          ))}
         </View>
       </BottomSheet>
 
-      {/* Exchange rate updated sheet */}
-      <BottomSheet visible={rateSheet} onClose={() => setRateSheet(false)}>
+      <BottomSheet visible={sheet === "pickTo"} onClose={() => setSheet("none")}>
+        <Text className="font-manrope-medium text-lg text-ink">Convert to</Text>
+        <Text className="mt-1 font-manrope text-sm text-muted">Choose the wallet you'll receive into</Text>
+        <View className="mt-4">
+          {wallets.map((w) => (
+            <WalletOption
+              key={w.currency}
+              currency={w.currency}
+              selected={to === w.currency}
+              tag={w.currency === from ? "Paying" : undefined}
+              onPress={() => chooseTo(w.currency)}
+            />
+          ))}
+        </View>
+      </BottomSheet>
+
+      {/* Today's rates */}
+      <BottomSheet visible={sheet === "rates"} onClose={() => setSheet("none")}>
+        <Text className="font-manrope-medium text-lg text-ink">Today's rates</Text>
+        <Text className="mt-1 font-manrope text-sm text-muted">
+          Updated {new Date().toLocaleTimeString("en-GB", { hour: "numeric", minute: "2-digit" })} · sample rates
+        </Text>
+        <View className="mt-4">
+          {PAIRS.map(([a, b]) => (
+            <View key={`${a}-${b}`} className="flex-row items-center justify-between border-b border-line py-4">
+              <View className="flex-row items-center gap-3">
+                <Image source={FLAGS[a]} style={{ width: 28, height: 28, borderRadius: 14 }} />
+                <Image source={FLAGS[b]} style={{ width: 28, height: 28, borderRadius: 14, marginLeft: -10 }} />
+                <Text className="font-manrope-medium text-base text-ink">{`${a} to ${b}`}</Text>
+              </View>
+              <Text className="font-manrope text-sm text-ink">{formatRate(a, b, baseRate(a, b))}</Text>
+            </View>
+          ))}
+        </View>
+        <View className="mt-5 rounded-2xl bg-[#E9ECE7] p-4">
+          <Text className="font-manrope text-sm leading-5 text-ink">
+            Your rate is held for {RATE_SECONDS} seconds while you convert. If it changes before you confirm, we'll show you the new amount first.
+          </Text>
+        </View>
+        <View className="mt-6">
+          <Button title="Got it" variant="forest" onPress={() => setSheet("none")} />
+        </View>
+      </BottomSheet>
+
+      {/* Confirm conversion */}
+      <BottomSheet visible={sheet === "confirm"} onClose={() => setSheet("none")}>
+        <Text className="text-center font-manrope-medium text-lg text-ink">Confirm conversion</Text>
+        <View className="mt-6 gap-4">
+          <SummaryRow label="From" value={`${from} wallet`} />
+          <SummaryRow label="To" value={`${to} wallet`} />
+          <SummaryRow label="Amount deducted" value={formatMoney(pay, from)} />
+          <SummaryRow label="Exchange rate" value={formatRate(from, to, rate)} />
+          <SummaryRow label="Conversion fee" value={formatMoney(FEE, from)} />
+          <View className="flex-row items-center justify-between">
+            <Text className="font-manrope text-sm text-muted">Rate held for</Text>
+            <View className="flex-row items-center gap-2 rounded-full bg-[#DDF5E6] px-3 py-1">
+              <RefreshCw size={12} color="#15803D" strokeWidth={1.75} />
+              <Text className="font-manrope-medium text-xs text-[#15803D]">{formatClock(secondsLeft)}</Text>
+            </View>
+          </View>
+        </View>
+        <View className="mt-6 items-center rounded-2xl bg-[#F1F4EF] p-5">
+          <Text className="font-manrope text-sm text-muted">You receive</Text>
+          <Text className="mt-2 font-manrope-bold text-3xl text-ink">{formatMoney(receive, to)}</Text>
+        </View>
+        <View className="mt-6 gap-3">
+          <Button
+            title="Convert now"
+            variant="forest"
+            onPress={() => {
+              setPin("");
+              setSheet("pin");
+            }}
+          />
+          <Button title="Edit" variant="secondary" onPress={() => setSheet("none")} />
+        </View>
+      </BottomSheet>
+
+      {/* Rate changed */}
+      <BottomSheet visible={sheet === "rateChanged"} onClose={() => setSheet("none")}>
         <View className="items-center">
           <View className="h-16 w-16 items-center justify-center rounded-full bg-[#E8FBEF]">
             <RefreshCw size={26} color={FOREST} strokeWidth={1.75} />
@@ -231,33 +447,46 @@ export default function TopUpConvert() {
             The rate changed before you confirmed. Check the new amount before you convert.
           </Text>
         </View>
-
         <View className="mt-6 gap-4">
-          <SummaryRow
-            label="Previous rate"
-            value={`${SYMBOLS[from]}1 = ${SYMBOLS[to]}${rate.toFixed(2)}`}
-            muted
-          />
-          <SummaryRow label="New rate" value={`${SYMBOLS[from]}1 = ${SYMBOLS[to]}${newRate.toFixed(2)}`} />
+          <SummaryRow label="Previous rate" value={formatRate(from, to, rate)} muted />
+          <SummaryRow label="New rate" value={formatRate(from, to, offeredRate)} />
           <SummaryRow label="Fee · deducted from total" value={formatMoney(FEE, from)} />
           <SummaryRow label="Amount exchanged" value={formatMoney(Math.max(pay - FEE, 0), from)} />
         </View>
-
         <View className="mt-6 items-center rounded-2xl bg-[#F1F4EF] p-5">
           <Text className="font-manrope text-sm text-muted">You now receive in {to}</Text>
-          <Text className="mt-2 font-manrope-bold text-3xl text-ink">{formatMoney(newReceive, to)}</Text>
+          <Text className="mt-2 font-manrope-bold text-3xl text-ink">{formatMoney(offeredReceive, to)}</Text>
         </View>
-
         <View className="mt-6 gap-3">
-          <Button
-            title="Convert at new rate"
-            variant="forest"
-            onPress={() => {
-              setRateSheet(false);
-              router.back();
-            }}
-          />
-          <Button title="Cancel" variant="secondary" onPress={() => setRateSheet(false)} />
+          <Button title="Convert at new rate" variant="forest" onPress={acceptNewRate} />
+          <Button title="Cancel" variant="secondary" onPress={() => setSheet("none")} />
+        </View>
+      </BottomSheet>
+
+      {/* PIN */}
+      <BottomSheet visible={sheet === "pin"} onClose={() => setSheet("none")}>
+        <Text className="text-center font-manrope-medium text-lg text-ink">Enter 6-digit PIN</Text>
+        <PinPad value={pin} onChange={setPin} />
+        <Pressable className="mt-6 items-center" onPress={() => {}}>
+          <Text className="font-manrope-medium text-sm text-ink">Forgot PIN?</Text>
+        </Pressable>
+      </BottomSheet>
+
+      {/* Converting */}
+      <BottomSheet visible={sheet === "converting"}>
+        <View className="items-center py-6">
+          <View className="h-20 w-20 items-center justify-center rounded-full bg-[#E8FBEF]">
+            <View className="h-8 w-8 rounded-full border-4 border-forest border-t-transparent" />
+          </View>
+          <Text className="mt-6 font-manrope-semibold text-2xl text-ink">
+            Converting {formatMoney(pay, from)}
+          </Text>
+          <Text className="mt-2 px-4 text-center font-manrope text-sm text-muted">
+            to {formatMoney(receive, to)} at {formatRate(from, to, rate)}. This usually takes a few seconds. Please keep the app open.
+          </Text>
+          <Pressable onPress={goToStatus} hitSlop={8} className="mt-6">
+            <Text className="font-manrope-medium text-sm text-ink">Tap to see the result</Text>
+          </Pressable>
         </View>
       </BottomSheet>
     </View>
