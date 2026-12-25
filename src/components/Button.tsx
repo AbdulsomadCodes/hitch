@@ -1,4 +1,4 @@
-import { Pressable, Text } from "react-native";
+import { Image, Pressable, Text, View, type ImageSourcePropType } from "react-native";
 
 type Variant = "lime" | "forest" | "outline" | "outlineDark" | "secondary";
 
@@ -23,9 +23,10 @@ type Props = {
   onPress: () => void;
   variant?: Variant;
   disabled?: boolean;
+  icon?: ImageSourcePropType;
 };
 
-export function Button({ title, onPress, variant = "forest", disabled = false }: Props) {
+export function Button({ title, onPress, variant = "forest", disabled = false, icon }: Props) {
   return (
     <Pressable
       onPress={onPress}
@@ -34,9 +35,12 @@ export function Button({ title, onPress, variant = "forest", disabled = false }:
         disabled ? "bg-disabled" : container[variant]
       } active:opacity-80`}
     >
-      <Text className={`font-manrope-semibold text-base ${disabled ? "text-muted" : label[variant]}`}>
-        {title}
-      </Text>
+      <View className="flex-row items-center justify-center gap-3">
+        {icon ? <Image source={icon} style={{ width: 20, height: 20 }} resizeMode="contain" /> : null}
+        <Text className={`font-manrope-semibold text-base ${disabled ? "text-muted" : label[variant]}`}>
+          {title}
+        </Text>
+      </View>
     </Pressable>
   );
 }

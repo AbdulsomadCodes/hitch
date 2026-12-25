@@ -1,8 +1,18 @@
 import { useState } from "react";
 import { router } from "expo-router";
-import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
 import { AuthScaffold } from "../../components/AuthScaffold";
 import { Button } from "../../components/Button";
+
+const lockIcon = require("../../../assets/images/lock.png");
+const checkIcon = require("../../../assets/images/check.png");
 
 type Status = "idle" | "verifying" | "success" | "error";
 const BVN_LENGTH = 11;
@@ -32,7 +42,6 @@ export default function Bvn() {
 
   let buttonTitle = "Continue";
   if (status === "error") buttonTitle = "Try again";
-  if (status === "success") buttonTitle = "Continue";
 
   return (
     <AuthScaffold
@@ -65,12 +74,14 @@ export default function Bvn() {
 
       <View className="mt-4 flex-row gap-3 rounded-2xl bg-[#E8FBEF] p-4">
         <View className="h-8 w-8 items-center justify-center rounded-full bg-white">
-          <Text className="font-manrope-semibold text-xs text-ink">●</Text>
+          <Image source={lockIcon} style={{ width: 16, height: 16 }} resizeMode="contain" />
         </View>
         <View className="flex-1">
-          <Text className="font-manrope-semibold text-sm text-ink">Your information is secure</Text>
+          <Text className="font-manrope-semibold text-sm text-ink">
+            Your information is secure
+          </Text>
           <Text className="mt-1 font-manrope text-xs leading-4 text-muted">
-            Your BVN will be processed securely through an approved verification provider. We only collect information required to verify your identity.
+            Your BVN will be processed securely through an approved verification provider.We only collect information required to verify your identity.
           </Text>
         </View>
       </View>
@@ -135,10 +146,10 @@ function StatusRow({ tone, title, body }: RowProps) {
       <View className={`h-10 w-10 items-center justify-center rounded-full ${circle}`}>
         {tone === "pending" ? (
           <ActivityIndicator color="#B7791F" />
+        ) : tone === "success" ? (
+          <Image source={checkIcon} style={{ width: 20, height: 20 }} resizeMode="contain" />
         ) : (
-          <Text className="font-manrope-bold text-base text-ink">
-            {tone === "success" ? "✓" : "!"}
-          </Text>
+          <Text className="font-manrope-bold text-base text-danger">!</Text>
         )}
       </View>
       <View className="flex-1">

@@ -9,6 +9,9 @@ export default function CreateAccount() {
   const [phone, setPhone] = useState("");
   const canContinue = phone.replace(/\D/g, "").length >= 10;
 
+  const googleIcon = require("../../../assets/images/goggle.png");
+const appleIcon = require("../../../assets/images/apple.png");
+
   return (
     <AuthScaffold
       step="Step 1 of 5"
@@ -37,8 +40,8 @@ export default function CreateAccount() {
       </View>
 
       <View className="gap-3">
-        <Button title="Continue with Google" variant="outline" onPress={() => {}} />
-        <Button title="Continue with Apple" variant="outline" onPress={() => {}} />
+        <Button title="Continue with Google" variant="outline" onPress={() => {}} icon={googleIcon} />
+        <Button title="Continue with Apple" variant="outline" onPress={() => {}} icon={appleIcon} />
       </View>
 
       <Text className="mt-10 text-center font-manrope text-xs text-muted">

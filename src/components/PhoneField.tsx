@@ -1,4 +1,6 @@
-import { Text, TextInput, View } from "react-native";
+import { Image, Text, TextInput, View } from "react-native";
+
+const flag = require("../../assets/images/svg.png");
 
 type Props = {
   value: string;
@@ -10,7 +12,7 @@ export function PhoneField({ value, onChangeText, dialCode = "+234" }: Props) {
   return (
     <View className="flex-row items-center overflow-hidden rounded-2xl border border-line bg-white">
       <View className="flex-row items-center gap-2 border-r border-line px-4 py-4">
-        <View className="h-4 w-4 rounded-full bg-[#2E9E3E]" />
+        <Image source={flag} style={{ width: 20, height: 20, borderRadius: 10 }} resizeMode="cover" />
         <Text className="font-manrope text-base text-ink">{dialCode}</Text>
       </View>
       <TextInput
