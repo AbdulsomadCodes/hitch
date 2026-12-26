@@ -1,6 +1,6 @@
 import { Image, Pressable, Text, View, type ImageSourcePropType } from "react-native";
 
-type Variant = "lime" | "forest" | "outline" | "outlineDark" | "secondary";
+type Variant = "lime" | "forest" | "outline" | "outlineDark" | "secondary" | "danger";
 
 const container: Record<Variant, string> = {
   lime: "bg-lime",
@@ -8,6 +8,7 @@ const container: Record<Variant, string> = {
   outline: "border border-ink bg-transparent",
   outlineDark: "border border-white bg-transparent",
   secondary: "bg-disabled",
+  danger: "bg-danger",
 };
 
 const label: Record<Variant, string> = {
@@ -16,6 +17,7 @@ const label: Record<Variant, string> = {
   outline: "text-ink",
   outlineDark: "text-white",
   secondary: "text-ink",
+  danger: "text-white",
 };
 
 type Props = {

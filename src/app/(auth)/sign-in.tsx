@@ -13,6 +13,9 @@ export default function SignIn() {
 
   const canSubmit = phone.replace(/\D/g, "").length >= 10 && password.length > 0;
 
+  const googleIcon = require("../../../assets/images/goggle.png");
+  const appleIcon = require("../../../assets/images/apple.png");
+
   const handleSignIn = () => {
   // TEMPORARY: any credentials are accepted until the backend is connected
   router.replace("/dashboard");
@@ -71,8 +74,8 @@ export default function SignIn() {
       </View>
 
       <View className="gap-3">
-        <Button title="Continue with Google" variant="outline" onPress={() => {}} />
-        <Button title="Continue with Apple" variant="outline" onPress={() => {}} />
+       <Button title="Continue with Google" variant="outline" onPress={() => {}} icon={googleIcon} />
+        <Button title="Continue with Apple" variant="outline" onPress={() => {}} icon={appleIcon} />
       </View>
 
       <Text className="mt-10 text-center font-manrope text-sm text-muted">

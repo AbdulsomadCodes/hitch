@@ -88,16 +88,16 @@ export default function Dashboard() {
           </View>
 
           <View className="flex-row items-center gap-2">
-            <Pressable onPress={comingSoon} className="rounded-full bg-forest px-4 py-3">
-              <Text className="font-manrope-medium text-sm text-white">Help</Text>
-            </Pressable>
-            <Pressable
-              onPress={comingSoon}
-              className="h-12 w-12 items-center justify-center rounded-full border border-line bg-white"
-            >
-              <Bell size={20} color={INK} strokeWidth={1.75} />
-              <View className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-danger" />
-            </Pressable>
+            <Pressable onPress={() => router.push("/help")} className="rounded-full bg-forest px-4 py-3">
+  <Text className="font-manrope-medium text-sm text-white">Help</Text>
+</Pressable>
+<Pressable
+  onPress={() => router.push("/notification")}
+  className="h-12 w-12 items-center justify-center rounded-full border border-line bg-white"
+>
+  <Bell size={20} color={INK} strokeWidth={1.75} />
+  <View className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-danger" />
+</Pressable>
           </View>
         </View>
 
@@ -200,7 +200,9 @@ export default function Dashboard() {
         {/* Contacts */}
         <View className="mt-8 flex-row items-center justify-between">
           <Text className="font-manrope-medium text-lg text-ink">Contacts</Text>
-          <Text className="font-manrope text-sm text-muted">All contacts</Text>
+   <Pressable onPress={() => router.push("/contact")}>
+         <Text className="font-manrope text-sm text-muted">All contacts</Text>
+    </Pressable>
         </View>
         {isLoading ? (
           <View className="mt-4 flex-row gap-4">
@@ -242,7 +244,9 @@ export default function Dashboard() {
         {/* Recent activity */}
         <View className="mt-8 flex-row items-center justify-between">
           <Text className="font-manrope-medium text-lg text-ink">Recent activity</Text>
-          <Text className="font-manrope text-sm text-muted">View all</Text>
+ <Pressable onPress={() => router.push("/activity")}>
+             <Text className="font-manrope text-sm text-muted">View all</Text>
+</Pressable>
         </View>
         <View className="mt-4 rounded-3xl border border-line bg-white p-4">
           {isLoading ? (
