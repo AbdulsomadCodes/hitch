@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -32,7 +33,7 @@ export default function ReceiveIndex() {
       }}
     >
       <Pressable
-        onPress={() => router.back()}
+        onPress={() => goBack()}
         className="h-12 w-12 items-center justify-center rounded-full bg-white"
       >
         <ChevronLeft size={22} color={INK} strokeWidth={1.75} />

@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -55,7 +56,7 @@ export default function ActivityDetail() {
       <View className="flex-1 items-center justify-center bg-surface px-6">
         <Text className="font-manrope-medium text-base text-ink">This transaction couldn't be found.</Text>
         <View className="mt-6 w-full">
-          <Button title="Back to activity" variant="forest" onPress={() => router.back()} />
+          <Button title="Back to activity" variant="forest" onPress={() => goBack()} />
         </View>
       </View>
     );
@@ -74,7 +75,7 @@ export default function ActivityDetail() {
         }}
       >
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           className="h-12 w-12 items-center justify-center rounded-full bg-white"
         >
           <ChevronLeft size={22} color={INK} strokeWidth={1.75} />

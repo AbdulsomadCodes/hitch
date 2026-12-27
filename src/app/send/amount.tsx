@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -96,7 +97,7 @@ export default function SendAmount() {
         }}
       >
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           className="h-12 w-12 items-center justify-center rounded-full bg-white"
         >
           <ChevronLeft size={22} color={INK} strokeWidth={1.75} />
@@ -116,7 +117,7 @@ export default function SendAmount() {
             <Text className="font-manrope-medium text-base text-ink">{name}</Text>
             <Text className="mt-1 font-manrope text-xs text-muted">{handle}</Text>
           </View>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
+          <Pressable onPress={() => goBack()} hitSlop={8}>
             <Text className="font-manrope-medium text-sm text-ink">Change</Text>
           </Pressable>
         </View>

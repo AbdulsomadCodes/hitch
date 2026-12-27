@@ -1,3 +1,4 @@
+import { goBack } from "../libs/navigation";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Stack, router } from "expo-router";
@@ -30,7 +31,7 @@ export default function SecurityAlert() {
       <Stack.Screen options={{ headerShown: false }} />
 
       <Pressable
-        onPress={() => router.back()}
+        onPress={() => goBack()}
         className="h-12 w-12 items-center justify-center rounded-full bg-white"
       >
         <ChevronLeft size={22} color={INK} strokeWidth={1.75} />

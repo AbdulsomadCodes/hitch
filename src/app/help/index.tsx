@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
@@ -50,7 +51,7 @@ export default function HelpIndex() {
           paddingBottom: insets.bottom + 120,
         }}
       >
-        <Pressable onPress={() => router.back()} className="h-12 w-12 items-center justify-center rounded-full bg-white">
+        <Pressable onPress={() => goBack()} className="h-12 w-12 items-center justify-center rounded-full bg-white">
           <ChevronLeft size={22} color={INK} strokeWidth={1.75} />
         </Pressable>
 

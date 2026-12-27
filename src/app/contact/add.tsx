@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
@@ -40,7 +41,7 @@ export default function AddContact() {
         }}
       >
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           className="h-12 w-12 items-center justify-center rounded-full bg-white"
         >
           <ChevronLeft size={22} color={INK} strokeWidth={1.75} />
@@ -107,7 +108,7 @@ export default function AddContact() {
               disabled={alreadyAdded}
               onPress={() => {
                 addContact({ ...match, favourite: false });
-                router.back();
+                goBack();
               }}
             />
             <Button

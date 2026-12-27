@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router } from "expo-router";
@@ -44,7 +45,7 @@ export default function SupportChat() {
   return (
     <View className="flex-1 bg-surface" style={{ paddingTop: insets.top + 8 }}>
       <View className="flex-row items-center gap-3 border-b border-line px-6 pb-4">
-        <Pressable onPress={() => router.back()} className="h-10 w-10 items-center justify-center rounded-full bg-white">
+        <Pressable onPress={() => goBack()} className="h-10 w-10 items-center justify-center rounded-full bg-white">
           <ChevronLeft size={20} color={INK} strokeWidth={1.75} />
         </Pressable>
         <View className="h-10 w-10 items-center justify-center rounded-full bg-forest">

@@ -1,8 +1,8 @@
+import { goBack } from "../../libs/navigation";
 import { useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import { router } from "expo-router";
-import { Button } from "../../components/Button";
 import { signupDraft } from "../../libs/signupDraft";
 
 export default function FaceCapture() {
@@ -53,7 +53,7 @@ export default function FaceCapture() {
   return (
     <View className="flex-1 bg-[#0D1310]">
       <Pressable
-        onPress={() => router.back()}
+        onPress={() => goBack()}
         className="ml-6 mt-16 h-10 w-10 items-center justify-center rounded-full bg-white/10"
       >
         <Text className="text-lg text-white">✕</Text>

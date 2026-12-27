@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { Image, Pressable, Text, View } from "react-native";
 import { router } from "expo-router";
 import { Check } from "lucide-react-native";
@@ -25,7 +26,7 @@ export default function ChooseWallet() {
 
   return (
     <View className="flex-1 justify-end bg-black/50">
-      <Pressable className="flex-1" onPress={() => router.back()} />
+      <Pressable className="flex-1" onPress={() => goBack()} />
       <View className="rounded-t-[32px] bg-white px-6 pb-12 pt-4">
         <View className="mb-6 h-1 w-10 self-center rounded-full bg-line" />
         <Text className="font-manrope-medium text-lg text-ink">Choose wallet</Text>

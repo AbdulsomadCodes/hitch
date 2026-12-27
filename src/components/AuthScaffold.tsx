@@ -1,3 +1,4 @@
+import { goBack } from "../libs/navigation";
 import { ReactNode } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -19,7 +20,7 @@ export function AuthScaffold({ title, subtitle, step, children }: Props) {
     >
       <View className="mt-16 flex-row items-center justify-between">
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           className="h-10 w-10 items-center justify-center rounded-full bg-white"
           hitSlop={8}
         >

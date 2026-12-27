@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -54,7 +55,7 @@ export default function ContactDetail() {
       <View className="flex-1 items-center justify-center bg-surface px-6">
         <Text className="font-manrope-medium text-base text-ink">This contact couldn't be found.</Text>
         <View className="mt-6 w-full">
-          <Button title="Back to contacts" variant="forest" onPress={() => router.back()} />
+          <Button title="Back to contacts" variant="forest" onPress={() => goBack()} />
         </View>
       </View>
     );
@@ -75,7 +76,7 @@ export default function ContactDetail() {
         }}
       >
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           className="h-12 w-12 items-center justify-center rounded-full bg-white"
         >
           <ChevronLeft size={22} color={INK} strokeWidth={1.75} />
@@ -171,7 +172,7 @@ export default function ContactDetail() {
             onPress={() => {
               setRemoveOpen(false);
               removeContact(contact.id);
-              router.back();
+              goBack();
             }}
           />
           <Button title="Cancel" variant="secondary" onPress={() => setRemoveOpen(false)} />

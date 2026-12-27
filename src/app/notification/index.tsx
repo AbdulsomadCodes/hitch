@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { useState } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { router, type Href } from "expo-router";
@@ -86,7 +87,7 @@ export default function Notifications() {
       >
         <View className="flex-row items-center justify-between">
           <Pressable
-            onPress={() => router.back()}
+            onPress={() => goBack()}
             className="h-12 w-12 items-center justify-center rounded-full bg-white"
           >
             <ChevronLeft size={22} color={INK} strokeWidth={1.75} />

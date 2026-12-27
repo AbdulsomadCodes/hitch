@@ -1,7 +1,7 @@
 import { Image } from "react-native";
 
-const markSource = require("../../assets/images/Group 3.png");
-const iconSource = require("../../assets/images/HITCH.2 1.png");
+const markSource = require("../../assets/images/HITCH.2 1.png");
+const iconSource = require("../../assets/images/Group 3.png");
 
 type Props = {
   variant?: "mark" | "icon";

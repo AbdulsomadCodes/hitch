@@ -1,3 +1,4 @@
+import { goBack } from "../../libs/navigation";
 import { useEffect, useState } from "react";
 import { Image, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
@@ -231,7 +232,7 @@ export default function TopUpConvert() {
         }}
       >
         <Pressable
-          onPress={() => router.back()}
+          onPress={() => goBack()}
           className="h-12 w-12 items-center justify-center rounded-full bg-white"
         >
           <ChevronLeft size={22} color={INK} strokeWidth={1.75} />
