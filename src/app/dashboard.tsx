@@ -77,27 +77,30 @@ export default function Dashboard() {
       >
         {/* Header */}
         <View className="flex-row items-center justify-between">
-          <View className="flex-row items-center gap-3">
-            <View className="h-12 w-12 items-center justify-center rounded-full bg-lime">
-              <Text className="font-manrope-semibold text-base text-night">A</Text>
-            </View>
-            <View>
-              <Text className="font-manrope text-sm text-muted">Good morning,</Text>
-              <Text className="font-manrope-medium text-lg text-ink">Olaitan</Text>
-            </View>
-          </View>
+         <Pressable
+     onPress={() => router.push("/profile")}
+       className="flex-row items-center gap-3"
+>
+  <View className="h-12 w-12 items-center justify-center rounded-full bg-lime">
+    <Text className="font-manrope-semibold text-base text-night">A</Text>
+  </View>
+  <View>
+    <Text className="font-manrope text-sm text-muted">Good morning,</Text>
+    <Text className="font-manrope-medium text-lg text-ink">Ademola</Text>
+  </View>
+</Pressable>
 
           <View className="flex-row items-center gap-2">
             <Pressable onPress={() => router.push("/help")} className="rounded-full bg-forest px-4 py-3">
-  <Text className="font-manrope-medium text-sm text-white">Help</Text>
-</Pressable>
-<Pressable
-  onPress={() => router.push("/notification")}
-  className="h-12 w-12 items-center justify-center rounded-full border border-line bg-white"
->
-  <Bell size={20} color={INK} strokeWidth={1.75} />
-  <View className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-danger" />
-</Pressable>
+              <Text className="font-manrope-medium text-sm text-white">Help</Text>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push("/notification")}
+              className="h-12 w-12 items-center justify-center rounded-full border border-line bg-white"
+            >
+              <Bell size={20} color={INK} strokeWidth={1.75} />
+              <View className="absolute right-3 top-3 h-2.5 w-2.5 rounded-full bg-danger" />
+            </Pressable>
           </View>
         </View>
 
@@ -149,14 +152,14 @@ export default function Dashboard() {
                 <Text className="font-manrope-bold text-4xl text-ink">
                   {mask(formatMoney(total, "NGN", 0))}
                 </Text>
-  <Pressable
-                onPress={() => router.push("/wallet")}
-                className="rounded-full bg-[#DDF5E6] px-3 py-1"
+                <Pressable
+                  onPress={() => router.push("/wallet")}
+                  className="rounded-full bg-[#DDF5E6] px-3 py-1"
                 >
-                <Text className="font-manrope-medium text-xs text-[#15803D]">
+                  <Text className="font-manrope-medium text-xs text-[#15803D]">
                     {wallets.length} wallets ›
-          </Text>
-</Pressable>
+                  </Text>
+                </Pressable>
               </View>
             </>
           )}
@@ -200,9 +203,9 @@ export default function Dashboard() {
         {/* Contacts */}
         <View className="mt-8 flex-row items-center justify-between">
           <Text className="font-manrope-medium text-lg text-ink">Contacts</Text>
-   <Pressable onPress={() => router.push("/contact")}>
-         <Text className="font-manrope text-sm text-muted">All contacts</Text>
-    </Pressable>
+          <Pressable onPress={() => router.push("/contact")}>
+            <Text className="font-manrope text-sm text-muted">All contacts</Text>
+          </Pressable>
         </View>
         {isLoading ? (
           <View className="mt-4 flex-row gap-4">
@@ -216,7 +219,7 @@ export default function Dashboard() {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={{ gap: 16, paddingTop: 16 }}
           >
-            <View className="items-center gap-2">
+            <Pressable onPress={() => router.push("/contact/add")} className="items-center gap-2">
               <View
                 className="h-14 w-14 items-center justify-center rounded-full"
                 style={{ borderWidth: 1, borderStyle: "dashed", borderColor: "#9CA3AF" }}
@@ -224,9 +227,14 @@ export default function Dashboard() {
                 <Plus size={20} color={MUTED} strokeWidth={1.75} />
               </View>
               <Text className="font-manrope text-xs text-muted">Add new</Text>
-            </View>
+            </Pressable>
+
             {contacts.map((c) => (
-              <View key={c.name} className="items-center gap-2">
+              <Pressable
+                key={c.id}
+                onPress={() => router.push({ pathname: "/contact/[id]", params: { id: c.id } })}
+                className="items-center gap-2"
+              >
                 <View
                   className="h-14 w-14 items-center justify-center rounded-full"
                   style={{ backgroundColor: c.bg }}
@@ -236,7 +244,7 @@ export default function Dashboard() {
                   </Text>
                 </View>
                 <Text className="font-manrope text-xs text-ink">{c.name}</Text>
-              </View>
+              </Pressable>
             ))}
           </ScrollView>
         )}
@@ -244,9 +252,9 @@ export default function Dashboard() {
         {/* Recent activity */}
         <View className="mt-8 flex-row items-center justify-between">
           <Text className="font-manrope-medium text-lg text-ink">Recent activity</Text>
- <Pressable onPress={() => router.push("/activity")}>
-             <Text className="font-manrope text-sm text-muted">View all</Text>
-</Pressable>
+          <Pressable onPress={() => router.push("/activity")}>
+            <Text className="font-manrope text-sm text-muted">View all</Text>
+          </Pressable>
         </View>
         <View className="mt-4 rounded-3xl border border-line bg-white p-4">
           {isLoading ? (
@@ -276,7 +284,10 @@ export default function Dashboard() {
             recentActivity.map((item, index) => (
               <View key={item.id}>
                 {index > 0 ? <View className="my-4 h-px bg-line" /> : null}
-                <View className="flex-row items-center gap-3">
+                <Pressable
+                  onPress={() => router.push({ pathname: "/activity/[id]", params: { id: item.id } })}
+                  className="flex-row items-center gap-3"
+                >
                   <View
                     className="h-12 w-12 items-center justify-center rounded-full"
                     style={{ backgroundColor: item.bg }}
@@ -299,7 +310,7 @@ export default function Dashboard() {
                     </Text>
                     <Text className="mt-1 font-manrope text-xs text-muted">{item.note}</Text>
                   </View>
-                </View>
+                </Pressable>
               </View>
             ))
           )}

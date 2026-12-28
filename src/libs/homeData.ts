@@ -30,13 +30,19 @@ export function formatMoney(value: number, currency: Currency, decimals = 2) {
   return `${SYMBOLS[currency]}${formatted}`;
 }
 
-export type Contact = { name: string; initials: string; bg: string; text: string };
+export type Contact = {
+  id: string;
+  name: string;
+  initials: string;
+  bg: string;
+  text: string;
+};
 
 export const contacts: Contact[] = [
-  { name: "Tunde", initials: "TA", bg: "#B5F93E", text: "#030805" },
-  { name: "Chioma", initials: "CE", bg: "#38BDF8", text: "#FFFFFF" },
-  { name: "Emeka", initials: "EO", bg: "#EDE9FE", text: "#6D28D9" },
-  { name: "Fatima", initials: "FA", bg: "#FFE4DC", text: "#C2410C" },
+  { id: "tunde", name: "Tunde", initials: "TA", bg: "#B5F93E", text: "#030805" },
+  { id: "chioma", name: "Chioma", initials: "CE", bg: "#38BDF8", text: "#FFFFFF" },
+  { id: "emeka", name: "Emeka", initials: "EO", bg: "#EDE9FE", text: "#6D28D9" },
+  { id: "fatima", name: "Fatima", initials: "FA", bg: "#FFE4DC", text: "#C2410C" },
 ];
 
 export type Activity = {
@@ -53,7 +59,7 @@ export type Activity = {
 
 export const recentActivity: Activity[] = [
   {
-    id: "1",
+    id: "tunde",
     name: "Tunde Salako",
     initials: "TA",
     bg: "#B5F93E",
@@ -64,7 +70,7 @@ export const recentActivity: Activity[] = [
     note: "Received",
   },
   {
-    id: "2",
+    id: "chioma",
     name: "Chioma Eze",
     initials: "CE",
     bg: "#38BDF8",

@@ -1,7 +1,6 @@
-import { goBack } from "../../libs/navigation";
 import { useState } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
-import { Stack, router, useLocalSearchParams } from "expo-router";
+import { Stack, router, useLocalSearchParams, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ArrowDownLeft,
@@ -17,8 +16,10 @@ import {
   MoreHorizontal,
   Plus,
   RefreshCw,
+  type LucideIcon,
 } from "lucide-react-native";
 import { formatMoney, wallets, type Currency } from "../../libs/homeData";
+import { goBack } from "../../libs/navigation";
 
 const usFlag = require("../../../assets/images/us.png");
 const gbFlag = require("../../../assets/images/uk.png");
@@ -120,12 +121,21 @@ const WALLET_CONFIG: Record<
   },
 };
 
-const quickActions = [
-  { label: "Top up", Icon: Plus },
-  { label: "Send", Icon: ArrowUpRight },
-  { label: "Receive", Icon: ArrowDownLeft },
-  { label: "Convert", Icon: RefreshCw },
-] as const;
+// Each quick action routes to its flow, using this wallet's currency.
+const quickActions = (currency: Currency): { label: string; Icon: LucideIcon; route: Href }[] => [
+  { label: "Top up", Icon: Plus, route: "/topup" },
+  { label: "Send", Icon: ArrowUpRight, route: "/send" },
+  {
+    label: "Receive",
+    Icon: ArrowDownLeft,
+    route: { pathname: "/receive/[currency]", params: { currency } },
+  },
+  {
+    label: "Convert",
+    Icon: RefreshCw,
+    route: { pathname: "/topup/convert", params: { from: currency } },
+  },
+];
 
 const comingSoon = () => {};
 
@@ -159,7 +169,7 @@ export default function WalletDetail() {
         {/* Header */}
         <View className="flex-row items-center justify-between">
           <Pressable
-            onPress={() => goBack()}
+            onPress={() => goBack("/dashboard")}
             className="h-12 w-12 items-center justify-center rounded-full bg-white"
           >
             <ChevronLeft size={22} color={INK} strokeWidth={1.75} />
@@ -206,8 +216,12 @@ export default function WalletDetail() {
 
         {/* Quick actions */}
         <View className="mt-6 flex-row justify-between">
-          {quickActions.map(({ label, Icon }) => (
-            <Pressable key={label} onPress={comingSoon} className="items-center gap-2">
+          {quickActions(currency).map(({ label, Icon, route }) => (
+            <Pressable
+              key={label}
+              onPress={() => router.push(route)}
+              className="items-center gap-2"
+            >
               <View className="h-16 w-16 items-center justify-center rounded-full bg-[#E9ECE7]">
                 <Icon size={22} color={FOREST} strokeWidth={1.75} />
               </View>
